@@ -7,8 +7,6 @@ logger = logging.getLogger('railway_project')
 class RequestResponseLoggingMiddleware:
     """Simple middleware that logs basic request and response info.
 
-    This keeps the project working locally and avoids import errors when
-    the middleware referenced in settings.py is missing.
     """
 
     def __init__(self, get_response):
