@@ -6,7 +6,6 @@ logger = logging.getLogger('railway_project')
 
 class RequestResponseLoggingMiddleware:
     """Simple middleware that logs basic request and response info.
-
     """
 
     def __init__(self, get_response):

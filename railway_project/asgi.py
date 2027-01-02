@@ -1,7 +1,6 @@
 """
 ASGI config for railway_project.
 
-It exposes the ASGI callable as a module-level variable named ``application``.
 """
 
 import os

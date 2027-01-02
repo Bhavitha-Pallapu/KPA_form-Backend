@@ -1,64 +1,86 @@
 """
 Response formatter helper for Railway Maintenance Forms (API app copy)
 """
-from datetime import datetime
+
+
+def _format_date(value):
+    """Return dates in JSON-compatible ISO 8601 format."""
+    if hasattr(value, 'isoformat'):
+        return value.isoformat()
+    return value
+
+
+def _success_response(data, message):
+    return {
+        'data': data,
+        'message': message,
+        'success': True,
+    }
+
 
 def format_bogie_checksheet_response(bogie_checksheet):
-    """Format the response for a bogie checksheet"""
-    return {
-        'data': {
-             "formNumber": "WHEEL-2025-002",
-            'inspectionBy': bogie_checksheet.inspection_by,
-            'inspectionDate': bogie_checksheet.inspection_date,
-            'status': 'Saved'
-        },
-        'message': 'Bogie checksheet submitted successfully.',
-        'success': True
+    """Format the response for a submitted bogie checksheet."""
+    data = {
+        'formNumber': bogie_checksheet.form_number,
+        'inspectionBy': bogie_checksheet.inspection_by,
+        'inspectionDate': _format_date(bogie_checksheet.inspection_date),
+        'status': 'Saved',
     }
+    return _success_response(
+        data,
+        'Bogie checksheet submitted successfully.',
+    )
+
 
 def format_wheel_specification_post_response(wheel_spec):
-    """Format the response for a wheel specification post"""
-    return {
-        'data': {
-             "formNumber": "WHEEL-2025-002",
-            'status': 'Saved',
-            "submittedBy": "user_id_122",
-            "submittedDate": "2025-08-04"
-        },
-        'message': 'Wheel specification submitted successfully.',
-        'success': True
+    """Format the response for a submitted wheel specification."""
+    data = {
+        'formNumber': wheel_spec.form_number,
+        'status': 'Saved',
+        'submittedBy': wheel_spec.submitted_by,
+        'submittedDate': _format_date(wheel_spec.submitted_date),
     }
+    return _success_response(
+        data,
+        'Wheel specification submitted successfully.',
+    )
+
+
+WHEEL_SPECIFICATION_FIELDS = {
+    'axleBoxHousingBoreDia': 'axle_box_housing_bore_dia',
+    'bearingSeatDiameter': 'bearing_seat_diameter',
+    'condemningDia': 'condemning_dia',
+    'intermediateWWP': 'intermediate_wwp',
+    'lastShopIssueSize': 'last_shop_issue_size',
+    'rollerBearingBoreDia': 'roller_bearing_bore_dia',
+    'rollerBearingOuterDia': 'roller_bearing_outer_dia',
+    'rollerBearingWidth': 'roller_bearing_width',
+    'treadDiameterNew': 'tread_diameter_new',
+    'variationSameAxle': 'variation_same_axle',
+    'variationSameBogie': 'variation_same_bogie',
+    'variationSameCoach': 'variation_same_coach',
+    'wheelDiscWidth': 'wheel_disc_width',
+    'wheelGauge': 'wheel_gauge',
+    'wheelProfile': 'wheel_profile',
+}
+
 
 def format_wheel_specification_get_response(wheel_specs):
-    """Format the response for getting wheel specifications"""
-    formatted_specs = []
-    for spec in wheel_specs:
-        formatted_spec = {
+    """Format the response for fetched wheel specifications."""
+    formatted_specs = [
+        {
             'fields': {
-                'axleBoxHousingBoreDia': spec.axle_box_housing_bore_dia,
-                'bearingSeatDiameter': spec.bearing_seat_diameter,
-                'condemningDia': spec.condemning_dia,
-                'intermediateWWP': spec.intermediate_wwp,
-                'lastShopIssueSize': spec.last_shop_issue_size,
-                'rollerBearingBoreDia': spec.roller_bearing_bore_dia,
-                'rollerBearingOuterDia': spec.roller_bearing_outer_dia,
-                'rollerBearingWidth': spec.roller_bearing_width,
-                'treadDiameterNew': spec.tread_diameter_new,
-                'variationSameAxle': spec.variation_same_axle,
-                'variationSameBogie': spec.variation_same_bogie,
-                'variationSameCoach': spec.variation_same_coach,
-                'wheelDiscWidth': spec.wheel_disc_width,
-                'wheelGauge': spec.wheel_gauge,
-                'wheelProfile': spec.wheel_profile
+                api_name: getattr(spec, model_name)
+                for api_name, model_name in WHEEL_SPECIFICATION_FIELDS.items()
             },
             'formNumber': spec.form_number,
             'submittedBy': spec.submitted_by,
-            'submittedDate': spec.submitted_date
+            'submittedDate': _format_date(spec.submitted_date),
         }
-        formatted_specs.append(formatted_spec)
-    
-    return {
-        'data': formatted_specs,
-        'message': 'Filtered wheel specification forms fetched successfully.',
-        'success': True
-    }
+        for spec in wheel_specs
+    ]
+
+    return _success_response(
+        formatted_specs,
+        'Filtered wheel specification forms fetched successfully.',
+    )
